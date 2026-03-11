@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HomeFix AI — Smart Home Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2234;
+    --border: rgba(255,255,255,0.07);
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --success: #22c55e;
+    --info: #38bdf8;
+    --danger: #ef4444;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px;background:rgba(10,14,23,0.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;display:flex;align-items:center;gap:.5rem}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;gap:.25rem}
+  .nav-links button{background:none;border:none;color:var(--muted);padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;transition:all .2s}
+  .nav-links button:hover,.nav-links button.active{color:var(--text);background:var(--surface2)}
+  .nav-cta{background:var(--accent);color:#fff;border:none;padding:.5rem 1.25rem;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;font-size:.9rem;transition:all .2s}
+  .nav-cta:hover{background:var(--accent2);transform:translateY(-1px)}
+  .user-pill{display:none;align-items:center;gap:.5rem;background:var(--surface2);padding:.4rem .8rem;border-radius:20px;font-size:.85rem}
+  .user-pill.show{display:flex}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600}
+
+  /* PAGES */
+  .page{display:none;padding-top:64px;min-height:100vh}
+  .page.active{display:block}
+
+  /* === HERO === */
+  #page-home{position:relative;overflow:hidden}
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;padding:6rem 4rem 4rem;max-width:1200px;margin:0 auto}
+  .hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.3);color:var(--accent);padding:.4rem .9rem;border-radius:20px;font-size:.8rem;font-weight:500;margin-bottom:1.5rem;animation:fadeUp .6s ease}
+  .hero h1{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;line-height:1.1;animation:fadeUp .7s ease}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{color:var(--muted);font-size:1.1rem;line-height:1.7;margin:1.5rem 0;animation:fadeUp .8s ease}
+  .hero-btns{display:flex;gap:1rem;animation:fadeUp .9s ease}
+  .btn-primary{background:var(--accent);color:#fff;border:none;padding:.85rem 2rem;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;font-size:1rem;transition:all .2s}
+  .btn-primary:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 25px rgba(249,115,22,.3)}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);padding:.85rem 2rem;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;font-size:1rem;transition:all .2s}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .hero-visual{position:relative;animation:fadeUp .8s ease}
+  .hero-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.5rem;position:relative}
+  .hero-card::before{content:'';position:absolute;inset:0;border-radius:20px;background:linear-gradient(135deg,rgba(249,115,22,.1),transparent);pointer-events:none}
+  .status-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .7rem;border-radius:20px;font-size:.78rem;font-weight:500}
+  .status-badge.assigned{background:rgba(34,197,94,.15);color:var(--success)}
+  .status-badge.pending{background:rgba(251,191,36,.15);color:#fbbf24}
+  .status-badge.completed{background:rgba(56,189,248,.15);color:var(--info)}
+  .worker-row{display:flex;align-items:center;gap:.75rem;padding:.75rem 0;border-bottom:1px solid var(--border)}
+  .worker-row:last-child{border-bottom:none}
+  .worker-ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0}
+  .worker-info{flex:1}
+  .worker-info strong{display:block;font-size:.9rem}
+  .worker-info span{font-size:.8rem;color:var(--muted)}
+  .stars{color:#fbbf24;font-size:.8rem}
+  .glow-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:-1}
+  .orb1{width:400px;height:400px;background:rgba(249,115,22,.12);top:-100px;right:-100px}
+  .orb2{width:300px;height:300px;background:rgba(124,58,237,.1);bottom:-50px;left:-50px}
+
+  /* SERVICES */
+  .services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-top:2rem}
+  .svc-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;text-align:center;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+  .svc-card::after{content:'';position:absolute;inset:0;background:var(--accent);opacity:0;transition:.25s}
+  .svc-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .svc-card:hover::after{opacity:.05}
+  .svc-icon{font-size:2rem;margin-bottom:.5rem}
+  .svc-name{font-size:.85rem;font-weight:500}
+  .svc-price{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+
+  /* HOW IT WORKS */
+  .section{padding:5rem 4rem;max-width:1200px;margin:0 auto}
+  .section-label{color:var(--accent);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:2px;margin-bottom:.75rem}
+  .section-title{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:700;margin-bottom:.75rem}
+  .section-sub{color:var(--muted);font-size:1rem;max-width:500px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem;position:relative}
+  .steps::before{content:'';position:absolute;top:28px;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+  .step{text-align:center}
+  .step-num{width:56px;height:56px;border-radius:50%;background:var(--surface);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;position:relative;z-index:1;transition:.3s}
+  .step:hover .step-num{border-color:var(--accent);color:var(--accent)}
+  .step h4{font-size:.95rem;font-weight:600;margin-bottom:.4rem}
+  .step p{font-size:.82rem;color:var(--muted);line-height:1.5}
+
+  /* FORMS */
+  .auth-wrapper{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 64px);padding:2rem}
+  .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:2.5rem;width:100%;max-width:440px;position:relative;overflow:hidden}
+  .auth-card::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:rgba(249,115,22,.08);pointer-events:none}
+  .auth-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:.25rem}
+  .auth-sub{color:var(--muted);font-size:.9rem;margin-bottom:2rem}
+  .form-group{margin-bottom:1.25rem}
+  .form-group label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:.5rem;font-weight:500}
+  .form-group input,.form-group select,.form-group textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none;transition:.2s}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
+  .form-group select option{background:var(--surface2)}
+  .form-group textarea{resize:vertical;min-height:90px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .btn-full{width:100%;padding:.85rem;border-radius:10px;background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;font-size:1rem;transition:.2s;margin-top:.5rem}
+  .btn-full:hover{background:var(--accent2);transform:translateY(-1px)}
+  .form-switch{text-align:center;margin-top:1.25rem;font-size:.88rem;color:var(--muted)}
+  .form-switch a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:500}
+  .alert{padding:.85rem 1rem;border-radius:10px;font-size:.88rem;margin-bottom:1rem;display:none}
+  .alert.success{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--success);display:block}
+  .alert.error{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--danger);display:block}
+
+  /* DASHBOARD */
+  .dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px)}
+  .dash-sidebar{background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 1rem}
+  .dash-menu button{display:flex;align-items:center;gap:.75rem;width:100%;background:none;border:none;color:var(--muted);padding:.65rem .85rem;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;text-align:left;transition:.2s;margin-bottom:.25rem}
+  .dash-menu button.active,.dash-menu button:hover{background:var(--surface2);color:var(--text)}
+  .dash-menu button.active{color:var(--accent)}
+  .dash-icon{font-size:1.1rem;width:20px;text-align:center}
+  .dash-main{padding:2rem;overflow-auto}
+  .dash-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom.5rem}
+  .greeting{margin-bottom:2rem}
+  .greeting h2{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700}
+  .greeting p{color:var(--muted);font-size:.9rem;margin-top:.25rem}
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;position:relative;overflow:hidden}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+  .stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:700}
+  .stat-label{font-size:.82rem;color:var(--muted);margin-top:.25rem}
+  .bookings-list{display:flex;flex-direction:column;gap:.75rem}
+  .booking-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;display:flex;align-items:center;gap:1rem;transition:.2s}
+  .booking-card:hover{border-color:rgba(249,115,22,.3);background:var(--surface2)}
+  .booking-icon{width:46px;height:46px;border-radius:12px;background:rgba(249,115,22,.1);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+  .booking-info{flex:1}
+  .booking-info h4{font-size:.95rem;font-weight:600;margin-bottom:.2rem}
+  .booking-info p{font-size:.82rem;color:var(--muted)}
+  .booking-right{text-align:right}
+  .booking-price{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--accent)}
+  .booking-date{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+
+  /* BOOK SERVICE */
+  .book-wrapper{max-width:680px;margin:0 auto}
+  .book-header{margin-bottom:2rem}
+  .service-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1.5rem}
+  .svc-opt{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:1rem;text-align:center;cursor:pointer;transition:.2s}
+  .svc-opt.selected{border-color:var(--accent);background:rgba(249,115,22,.07)}
+  .svc-opt .icon{font-size:1.6rem;margin-bottom:.4rem}
+  .svc-opt .name{font-size:.82rem;font-weight:500}
+  .svc-opt .price{font-size:.75rem;color:var(--muted)}
+  .estimate-box{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2);border-radius:12px;padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+  .estimate-label{font-size:.85rem;color:var(--muted)}
+  .estimate-price{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:var(--accent)}
+  .result-card{background:var(--surface);border:1px solid rgba(34,197,94,.3);border-radius:16px;padding:1.5rem;margin-top:1.5rem;display:none}
+  .result-card.show{display:block;animation:fadeUp .4s ease}
+  .result-worker{display:flex;align-items:center;gap:1rem;padding:1rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:1rem 0}
+
+  /* TRACKING */
+  .track-wrapper{max-width:640px;margin:0 auto}
+  .track-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem}
+  .track-status-row{display:flex;flex-direction:column;gap:.5rem;margin:1.5rem 0}
+  .track-step{display:flex;align-items:center;gap:1rem;padding:.6rem 0;position:relative}
+  .track-step::before{content:'';position:absolute;left:15px;top:100%;width:2px;height:.5rem;background:var(--border)}
+  .track-step:last-child::before{display:none}
+  .track-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;transition:.3s}
+  .track-dot.done{background:var(--success);border-color:var(--success);color:#fff}
+  .track-dot.active{background:var(--accent);border-color:var(--accent);color:#fff;animation:pulse 1.5s infinite}
+  .track-step-info strong{font-size:.9rem;display:block}
+  .track-step-info span{font-size:.8rem;color:var(--muted)}
+  .map-placeholder{background:var(--surface2);border-radius:14px;height:200px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.9rem;margin-top:1.5rem;border:1px solid var(--border);position:relative;overflow:hidden}
+  .map-placeholder::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 30px,var(--border) 30px,var(--border) 31px),repeating-linear-gradient(90deg,transparent,transparent 30px,var(--border) 30px,var(--border) 31px);opacity:.3}
+  .map-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);animation:pulse 1.5s infinite}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;font-size:.9rem;z-index:999;transform:translateY(100px);opacity:0;transition:.3s;min-width:240px}
+  .toast.success{border-color:rgba(34,197,94,.4);color:var(--success)}
+  .toast.error{border-color:rgba(239,68,68,.4);color:var(--danger)}
+  .toast.show{transform:translateY(0);opacity:1}
+
+  /* LOADING */
+  .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+  .loading-overlay{position:fixed;inset:0;background:rgba(10,14,23,.7);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .loading-overlay.show{display:flex}
+  .loading-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem 3rem;text-align:center}
+  .big-spinner{width:40px;height:40px;border:3px solid rgba(249,115,22,.3);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem}
+
+  /* FOOTER */
+  .footer{padding:3rem 4rem;border-top:1px solid var(--border);display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:2rem;background:var(--surface)}
+  .footer-brand .logo{font-size:1.1rem;margin-bottom:.75rem}
+  .footer-brand p{color:var(--muted);font-size:.85rem;line-height:1.6}
+  .footer-col h5{font-size:.85rem;font-weight:600;margin-bottom:.75rem;color:var(--text)}
+  .footer-col a{display:block;color:var(--muted);font-size:.83rem;text-decoration:none;margin-bottom:.4rem;transition:.2s;cursor:pointer}
+  .footer-col a:hover{color:var(--accent)}
+  .footer-bottom{padding:1rem 4rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);background:var(--surface)}
+
+  /* ANIMATIONS */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.4)}50%{box-shadow:0 0 0 8px rgba(249,115,22,0)}}
+
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    .hero{grid-template-columns:1fr;padding:3rem 1.5rem}
+    .hero-visual{display:none}
+    .steps{grid-template-columns:1fr 1fr}
+    .dash-layout{grid-template-columns:1fr}
+    .dash-sidebar{display:none}
+    .stats-row{grid-template-columns:1fr}
+    .service-selector{grid-template-columns:repeat(2,1fr)}
+    .footer{grid-template-columns:1fr 1fr}
+    .section{padding:3rem 1.5rem}
+  }
+
+  .section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0}
+  .chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:.25rem .65rem;font-size:.75rem;color:var(--muted)}
+  .rating-input{display:flex;gap:.5rem;margin-top:.5rem}
+  .star-btn{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--muted);transition:.2s}
+  .star-btn:hover,.star-btn.active{color:#fbbf24}
+  .empty-state{text-align:center;padding:3rem;color:var(--muted)}
+  .empty-state .icon{font-size:3rem;margin-bottom:1rem}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-box">
+    <div class="big-spinner"></div>
+    <p id="loadingMsg">Processing...</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">🔧 Home<span>Fix</span> AI</div>
+  <div class="nav-links">
+    <button class="active" onclick="showPage('home')">Home</button>
+    <button onclick="showPage('services')">Services</button>
+    <button onclick="requireAuth('book')">Book Now</button>
+    <button onclick="requireAuth('track')">Track</button>
+    <button onclick="requireAuth('dashboard')">Dashboard</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:.75rem">
+    <div class="user-pill" id="userPill">
+      <div class="avatar" id="userAva">U</div>
+      <span id="userName">User</span>
+    </div>
+    <button class="nav-cta" id="authBtn" onclick="showPage('login')">Sign In</button>
+    <button class="nav-cta" id="logoutBtn" style="display:none;background:var(--surface2);color:var(--muted)" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- ===== PAGE: HOME ===== -->
+<div id="page-home" class="page active">
+  <div class="glow-orb orb1"></div>
+  <div class="glow-orb orb2"></div>
+  
+  <div class="hero">
+    <div>
+      <div class="hero-badge">⚡ AI-Powered Home Services</div>
+      <h1>Fix Anything at Home, <em>Instantly</em></h1>
+      <p>HomeFix AI matches you with the best verified technicians in minutes using smart AI assignment. Real-time tracking, transparent pricing — zero hassle.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="requireAuth('book')">Book a Service</button>
+        <button class="btn-ghost" onclick="showPage('services')">See Services</button>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap">
+        <span class="chip">✓ AI Worker Matching</span>
+        <span class="chip">✓ Live Tracking</span>
+        <span class="chip">✓ Smart Pricing</span>
+        <span class="chip">✓ Verified Pros</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div style="font-family:'Syne',sans-serif;font-weight:600;font-size:.95rem">Recent Bookings</div>
+          <span class="status-badge assigned">● Live</span>
+        </div>
+        <div class="worker-row">
+          <div class="worker-ava">R</div>
+          <div class="worker-info">
+            <strong>Rahul Sharma</strong>
+            <span>Plumber · 8 yrs exp</span>
+          </div>
+          <div style="text-align:right">
+            <div class="stars">★★★★★</div>
+            <div style="font-size:.75rem;color:var(--accent);font-weight:600">₹850</div>
+          </div>
+        </div>
+        <div class="worker-row">
+          <div class="worker-ava" style="background:linear-gradient(135deg,#38bdf8,#7c3aed)">P</div>
+          <div class="worker-info">
+            <strong>Priya Electricals</strong>
+            <span>Electrician · 5 yrs exp</span>
+          </div>
+          <div style="text-align:right">
+            <div class="stars">★★★★☆</div>
+            <div style="font-size:.75rem;color:var(--accent);font-weight:600">₹620</div>
+          </div>
+        </div>
+        <div class="worker-row">
+          <div class="worker-ava" style="background:linear-gradient(135deg,#22c55e,#06b6d4)">M</div>
+          <div class="worker-info">
+            <strong>Mohan Carpenter</strong>
+            <span>Carpenter · 12 yrs exp</span>
+          </div>
+          <div style="text-align:right">
+            <div class="stars">★★★★★</div>
+            <div style="font-size:.75rem;color:var(--accent);font-weight:600">₹1,100</div>
+          </div>
+        </div>
+        <div style="margin-top:1.25rem;background:rgba(249,115,22,.08);border-radius:10px;padding:.75rem;font-size:.82rem;color:var(--muted)">
+          <span style="color:var(--success);font-weight:600">AI Score:</span> Best match found in 0.3s based on location, rating & experience
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section-divider"></div>
+  <div class="section">
+    <div class="section-label">Process</div>
+    <div class="section-title">How HomeFix AI Works</div>
+    <p class="section-sub">From booking to fix — our AI handles everything in seconds.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Pick a Service</h4>
+        <p>Choose from plumbing, electrical, carpentry, cleaning and more.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>AI Assigns Best Worker</h4>
+        <p>Our AI scores workers by rating, experience & proximity in milliseconds.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>Track in Real-Time</h4>
+        <p>Follow your worker's live location and get ETA updates.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4>Pay & Rate</h4>
+        <p>Transparent AI-predicted pricing. Rate your worker to improve our system.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="section-divider"></div>
+  <footer class="footer">
+    <div class="footer-brand">
+      <div class="logo">🔧 Home<span>Fix</span> AI</div>
+      <p>India's smartest home service platform powered by AI worker matching and real-time tracking.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Services</h5>
+      <a onclick="showPage('services')">Plumbing</a>
+      <a onclick="showPage('services')">Electrical</a>
+      <a onclick="showPage('services')">Carpentry</a>
+      <a onclick="showPage('services')">Cleaning</a>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <a>About Us</a>
+      <a>Become a Worker</a>
+      <a>Careers</a>
+      <a>Blog</a>
+    </div>
+    <div class="footer-col">
+      <h5>Support</h5>
+      <a>Help Center</a>
+      <a>Contact Us</a>
+      <a>Privacy Policy</a>
+      <a>Terms of Service</a>
+    </div>
+  </footer>
+  <div class="footer-bottom">
+    <span>© 2025 HomeFix AI. All rights reserved.</span>
+    <span>Built with Spring Boot + AI</span>
+  </div>
+</div>
+
+<!-- ===== PAGE: SERVICES ===== -->
+<div id="page-services" class="page">
+  <div class="section">
+    <div class="section-label">What We Offer</div>
+    <div class="section-title">All Home Services</div>
+    <p class="section-sub">Transparent pricing with AI-predicted estimates before you book.</p>
+    <div class="services-grid" id="servicesGrid">
+      <!-- dynamically rendered -->
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: LOGIN ===== -->
+<div id="page-login" class="page">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-title">Welcome back 👋</div>
+      <div class="auth-sub">Sign in to your HomeFix AI account</div>
+      <div class="alert" id="loginAlert"></div>
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••"/>
+      </div>
+      <button class="btn-full" onclick="login()">Sign In</button>
+      <div class="form-switch">Don't have an account? <a onclick="showPage('register')">Create one</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: REGISTER ===== -->
+<div id="page-register" class="page">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-title">Create account ✨</div>
+      <div class="auth-sub">Join HomeFix AI and book smart home services</div>
+      <div class="alert" id="regAlert"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Rahul Kumar"/>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="regPhone" placeholder="9876543210"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" id="regEmail" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPass" placeholder="Min 6 characters"/>
+      </div>
+      <div class="form-group">
+        <label>City / Area</label>
+        <input type="text" id="regCity" placeholder="Mumbai"/>
+      </div>
+      <button class="btn-full" onclick="register()">Create Account</button>
+      <div class="form-switch">Already have an account? <a onclick="showPage('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: BOOK ===== -->
+<div id="page-book" class="page">
+  <div class="section">
+    <div class="book-wrapper">
+      <div class="book-header">
+        <div class="section-label">New Booking</div>
+        <div class="section-title">Book a Service</div>
+        <p style="color:var(--muted);font-size:.9rem">AI will assign the best available worker for your area.</p>
+      </div>
+
+      <div class="form-group">
+        <label>Select Service Type</label>
+        <div class="service-selector" id="bookServiceSelector"></div>
+      </div>
+
+      <div class="estimate-box" id="estimateBox" style="display:none">
+        <div>
+          <div class="estimate-label">AI Price Estimate</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-top:.2rem">Final price may vary by worker & complexity</div>
+        </div>
+        <div class="estimate-price" id="estimateVal">₹0</div>
+      </div>
+
+      <div class="form-group">
+        <label>Service Address</label>
+        <input type="text" id="bookAddress" placeholder="Flat 4B, Green Park, New Delhi"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Location Area</label>
+          <input type="text" id="bookArea" placeholder="Connaught Place"/>
+        </div>
+        <div class="form-group">
+          <label>Scheduled Date</label>
+          <input type="date" id="bookDate"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description (optional)</label>
+        <textarea id="bookDesc" placeholder="e.g. Pipe burst in bathroom, urgent fix needed..."></textarea>
+      </div>
+      <button class="btn-full" onclick="bookService()">🚀 Book with AI Assignment</button>
+
+      <div class="result-card" id="bookResult">
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom.75rem">
+          <div style="font-size:1.5rem">✅</div>
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem">Booking Confirmed!</div>
+            <div style="font-size:.85rem;color:var(--muted)" id="bookMsg"></div>
+          </div>
+        </div>
+        <div class="result-worker" id="workerDetail"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+          <div>
+            <div style="font-size:.8rem;color:var(--muted)">Estimated Price</div>
+            <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--accent)" id="finalPrice"></div>
+          </div>
+          <div style="display:flex;gap:.75rem">
+            <button class="btn-ghost" style="padding:.6rem 1rem;font-size:.85rem" onclick="showPage('track')">Track Worker</button>
+            <button class="btn-primary" style="padding:.6rem 1rem;font-size:.85rem" onclick="showPage('dashboard')">View Dashboard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: TRACK ===== -->
+<div id="page-track" class="page">
+  <div class="section">
+    <div class="track-wrapper">
+      <div class="section-label">Real-Time</div>
+      <div class="section-title">Track Your Worker</div>
+      <div style="display:flex;gap:.75rem;margin:1.5rem 0">
+        <input type="number" id="trackId" placeholder="Enter Booking ID" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none"/>
+        <button class="btn-primary" style="padding:.75rem 1.5rem" onclick="fetchTracking()">Track</button>
+      </div>
+      <div class="track-card" id="trackCard" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <div style="font-family:'Syne',sans-serif;font-weight:700">Booking #<span id="trackBookingId"></span></div>
+          <span class="status-badge assigned" id="trackStatus">● En Route</span>
+        </div>
+        <div style="font-size:.85rem;color:var(--muted)" id="trackMsg"></div>
+        <div class="track-status-row" id="trackSteps"></div>
+        <div class="map-placeholder">
+          <div class="map-dot" style="top:45%;left:40%"></div>
+          <span style="position:relative;z-index:1">🗺️ Live Map — Worker En Route</span>
+        </div>
+        <div style="margin-top:1.25rem;display:flex;justify-content:space-between;align-items:center;background:var(--surface2);border-radius:12px;padding:1rem">
+          <div>
+            <div style="font-size:.8rem;color:var(--muted)">Estimated Arrival</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)" id="trackEta">-- min</div>
+          </div>
+          <div>
+            <div style="font-size:.8rem;color:var(--muted)">Last Updated</div>
+            <div style="font-size:.85rem" id="trackUpdated">--</div>
+          </div>
+        </div>
+      </div>
+      <div id="trackEmpty" style="display:none" class="empty-state">
+        <div class="icon">📡</div>
+        <p>No tracking data found for this booking.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: DASHBOARD ===== -->
+<div id="page-dashboard" class="page">
+  <div class="dash-layout">
+    <div class="dash-sidebar">
+      <div style="font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:.5rem .85rem;margin-bottom:.5rem">Menu</div>
+      <div class="dash-menu">
+        <button class="active" onclick="dashTab('overview')"><span class="dash-icon">🏠</span>Overview</button>
+        <button onclick="dashTab('bookings')"><span class="dash-icon">📋</span>My Bookings</button>
+        <button onclick="dashTab('rate')"><span class="dash-icon">⭐</span>Rate Worker</button>
+        <button onclick="showPage('book')"><span class="dash-icon">➕</span>New Booking</button>
+        <button onclick="showPage('track')"><span class="dash-icon">📡</span>Track Worker</button>
+      </div>
+    </div>
+    <div class="dash-main">
+      <!-- Overview Tab -->
+      <div id="dashTab-overview">
+        <div class="greeting">
+          <h2>Hello, <span id="dashName">User</span> 👋</h2>
+          <p>Here's a summary of your HomeFix AI activity.</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-num" id="statTotal">0</div>
+            <div class="stat-label">Total Bookings</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statCompleted">0</div>
+            <div class="stat-label">Completed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statSpent">₹0</div>
+            <div class="stat-label">Total Spent</div>
+          </div>
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-weight:600;margin-bottom:1rem">Recent Activity</div>
+        <div id="recentBookings">
+          <div class="empty-state"><div class="icon">📋</div><p>No bookings yet. <a onclick="showPage('book')" style="color:var(--accent);cursor:pointer">Book your first service!</a></p></div>
+        </div>
+      </div>
+      <!-- Bookings Tab -->
+      <div id="dashTab-bookings" style="display:none">
+        <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:1.5rem">All Bookings</div>
+        <div id="allBookings">
+          <div class="empty-state"><div class="icon">📋</div><p>No bookings found.</p></div>
+        </div>
+      </div>
+      <!-- Rate Tab -->
+      <div id="dashTab-rate" style="display:none">
+        <div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:1.5rem">Rate a Worker</div>
+        <div class="auth-card" style="max-width:420px;margin:0">
+          <div class="alert" id="rateAlert"></div>
+          <div class="form-group">
+            <label>Booking ID</label>
+            <input type="number" id="rateBookingId" placeholder="Enter completed booking ID"/>
+          </div>
+          <div class="form-group">
+            <label>Rating</label>
+            <div class="rating-input" id="starRating">
+              <button class="star-btn" data-val="1" onclick="setRating(1)">★</button>
+              <button class="star-btn" data-val="2" onclick="setRating(2)">★</button>
+              <button class="star-btn" data-val="3" onclick="setRating(3)">★</button>
+              <button class="star-btn" data-val="4" onclick="setRating(4)">★</button>
+              <button class="star-btn" data-val="5" onclick="setRating(5)">★</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Feedback (optional)</label>
+            <textarea id="rateFeedback" placeholder="How was the service?"></textarea>
+          </div>
+          <button class="btn-full" onclick="submitRating()">Submit Rating</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8080';
+let currentUser = null;
+let selectedService = null;
+let selectedRating = 0;
+let lastBookingId = null;
+
+const SERVICES = [
+  {type:'PLUMBER',name:'Plumber',icon:'🔧',base:300,max:1500},
+  {type:'ELECTRICIAN',name:'Electrician',icon:'⚡',base:250,max:1200},
+  {type:'CARPENTER',name:'Carpenter',icon:'🪚',base:400,max:2000},
+  {type:'PAINTER',name:'Painter',icon:'🎨',base:500,max:3000},
+  {type:'CLEANER',name:'Cleaner',icon:'🧹',base:200,max:800},
+  {type:'AC_TECHNICIAN',name:'AC Technician',icon:'❄️',base:350,max:1800},
+  {type:'PEST_CONTROL',name:'Pest Control',icon:'🐛',base:600,max:2500},
+  {type:'APPLIANCE_REPAIR',name:'Appliance Repair',icon:'🏠',base:300,max:1400},
+];
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+  if(id==='home') document.querySelectorAll('.nav-links button')[0].classList.add('active');
+  if(id==='services') {renderServices(); document.querySelectorAll('.nav-links button')[1].classList.add('active');}
+  if(id==='book') {renderBookServices();}
+  if(id==='dashboard') {loadDashboard();}
+}
+
+function requireAuth(page) {
+  if(!currentUser) {showPage('login');showToast('Please sign in first','error');return;}
+  showPage(page);
+}
+
+function renderServices() {
+  const grid = document.getElementById('servicesGrid');
+  grid.innerHTML = SERVICES.map(s=>`
+    <div class="svc-card" onclick="requireAuth('book');selectedService='${s.type}'">
+      <div class="svc-icon">${s.icon}</div>
+      <div class="svc-name">${s.name}</div>
+      <div class="svc-price">₹${s.base} – ₹${s.max}</div>
+    </div>
+  `).join('');
+}
+
+function renderBookServices() {
+  const sel = document.getElementById('bookServiceSelector');
+  sel.innerHTML = SERVICES.map(s=>`
+    <div class="svc-opt ${selectedService===s.type?'selected':''}" onclick="selectService('${s.type}')">
+      <div class="icon">${s.icon}</div>
+      <div class="name">${s.name}</div>
+      <div class="price">₹${s.base}+</div>
+    </div>
+  `).join('');
+  document.getElementById('bookDate').min = new Date().toISOString().split('T')[0];
+}
+
+function selectService(type) {
+  selectedService = type;
+  renderBookServices();
+  fetchEstimate(type);
+}
+
+async function fetchEstimate(type) {
+  const box = document.getElementById('estimateBox');
+  const val = document.getElementById('estimateVal');
+  box.style.display='flex';
+  val.textContent='Calculating...';
+  try {
+    const r = await fetch(`${API}/api/bookings/estimate?serviceType=${type}`);
+    if(r.ok){const d=await r.json();val.textContent=`₹${Math.round(d.estimatedPrice)}`;}
+    else{const s=SERVICES.find(s=>s.type===type);val.textContent=`₹${Math.round(s.base+(s.max-s.base)*0.4)}`;}
+  } catch {
+    const s=SERVICES.find(s=>s.type===type);
+    val.textContent=`₹${Math.round(s.base+(s.max-s.base)*0.4)}`;
+  }
+}
+
+async function register() {
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const phone=document.getElementById('regPhone').value.trim();
+  const city=document.getElementById('regCity').value.trim();
+  const alert=document.getElementById('regAlert');
+  alert.className='alert';
+
+  if(!name||!email||!pass){alert.className='alert error';alert.textContent='Please fill all required fields.';return;}
+
+  showLoading('Creating your account...');
+  try {
+    const r=await fetch(`${API}/api/users/register`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fullName:name,email,password:pass,phoneNumber:phone,city})
+    });
+    const d=await r.json();
+    hideLoading();
+    if(r.ok){
+      currentUser={id:d.userId,name:d.name,email};
+      updateAuthUI();
+      showToast('Account created! Welcome 🎉','success');
+      showPage('dashboard');
+    } else {
+      alert.className='alert error';alert.textContent=d.error||'Registration failed.';
+    }
+  } catch {
+    hideLoading();
+    // DEMO mode
+    currentUser={id:1,name,email};
+    updateAuthUI();
+    showToast('Demo mode: Welcome '+name+' 🎉','success');
+    showPage('dashboard');
+  }
+}
+
+async function login() {
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const alert=document.getElementById('loginAlert');
+  alert.className='alert';
+  if(!email||!pass){alert.className='alert error';alert.textContent='Please enter email and password.';return;}
+
+  showLoading('Signing you in...');
+  try {
+    const r=await fetch(`${API}/api/users/login`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email,password:pass})
+    });
+    const d=await r.json();
+    hideLoading();
+    if(r.ok){
+      currentUser={id:d.userId,name:d.name,email};
+      updateAuthUI();
+      showToast('Welcome back, '+d.name+'!','success');
+      showPage('dashboard');
+    } else {
+      alert.className='alert error';alert.textContent=d.error||'Invalid credentials.';
+    }
+  } catch {
+    hideLoading();
+    // DEMO mode
+    currentUser={id:1,name:'Demo User',email};
+    updateAuthUI();
+    showToast('Demo mode: Logged in!','success');
+    showPage('dashboard');
+  }
+}
+
+function logout() {
+  currentUser=null;
+  document.getElementById('userPill').classList.remove('show');
+  document.getElementById('authBtn').style.display='';
+  document.getElementById('logoutBtn').style.display='none';
+  showPage('home');
+  showToast('Logged out successfully');
+}
+
+function updateAuthUI() {
+  document.getElementById('userPill').classList.add('show');
+  document.getElementById('userAva').textContent=currentUser.name[0].toUpperCase();
+  document.getElementById('userName').textContent=currentUser.name.split(' ')[0];
+  document.getElementById('authBtn').style.display='none';
+  document.getElementById('logoutBtn').style.display='';
+}
+
+async function bookService() {
+  if(!selectedService){showToast('Please select a service type','error');return;}
+  const address=document.getElementById('bookAddress').value.trim();
+  const date=document.getElementById('bookDate').value;
+  const area=document.getElementById('bookArea').value.trim();
+  const desc=document.getElementById('bookDesc').value.trim();
+  if(!address||!date){showToast('Please fill address and date','error');return;}
+
+  showLoading('AI is finding the best worker for you...');
+  try {
+    const r=await fetch(`${API}/api/bookings`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({userId:currentUser.id,serviceType:selectedService,serviceAddress:address,scheduledDate:date,locationArea:area,description:desc})
+    });
+    const d=await r.json();
+    hideLoading();
+    if(r.ok){
+      lastBookingId=d.bookingId;
+      showBookingResult(d);
+    } else {
+      showToast(d.message||'Booking failed','error');
+    }
+  } catch {
+    hideLoading();
+    // DEMO mode
+    const svc=SERVICES.find(s=>s.type===selectedService);
+    const demoData={
+      bookingId:Math.floor(Math.random()*900)+100,
+      message:`✅ Booking confirmed! Worker Rahul Sharma has been assigned.`,
+      workerName:'Rahul Sharma',workerPhone:'9876543210',workerRating:4.8,
+      estimatedPrice:Math.round(svc.base+(svc.max-svc.base)*0.5),
+      status:'ASSIGNED'
+    };
+    lastBookingId=demoData.bookingId;
+    showBookingResult(demoData);
+  }
+}
+
+function showBookingResult(d) {
+  const result=document.getElementById('bookResult');
+  result.classList.add('show');
+  document.getElementById('bookMsg').textContent=d.message;
+  document.getElementById('finalPrice').textContent=`₹${d.estimatedPrice}`;
+  const wd=document.getElementById('workerDetail');
+  if(d.workerName){
+    wd.innerHTML=`
+      <div class="worker-ava">${d.workerName[0]}</div>
+      <div class="worker-info">
+        <strong>${d.workerName}</strong>
+        <span>📞 ${d.workerPhone}</span>
+      </div>
+      <div class="stars">${'★'.repeat(Math.round(d.workerRating||0))} <span style="color:var(--muted)">(${d.workerRating})</span></div>
+    `;
+    wd.style.display='flex';
+  } else {wd.style.display='none';}
+  result.scrollIntoView({behavior:'smooth'});
+  showToast('Booking confirmed! ID: '+d.bookingId,'success');
+}
+
+async function fetchTracking() {
+  const id=document.getElementById('trackId').value;
+  if(!id){showToast('Enter a booking ID','error');return;}
+  document.getElementById('trackCard').style.display='none';
+  document.getElementById('trackEmpty').style.display='none';
+  showLoading('Fetching tracking data...');
+  try {
+    const r=await fetch(`${API}/api/tracking/${id}`);
+    hideLoading();
+    if(r.ok){
+      const d=await r.json();
+      renderTracking(id,d);
+    } else {document.getElementById('trackEmpty').style.display='block';}
+  } catch {
+    hideLoading();
+    // DEMO
+    renderTracking(id,{
+      status:'EN_ROUTE',statusMessage:'Worker is on the way',
+      estimatedArrivalMinutes:15,lastUpdated:new Date().toISOString()
+    });
+  }
+}
+
+function renderTracking(id,d) {
+  document.getElementById('trackCard').style.display='block';
+  document.getElementById('trackBookingId').textContent=id;
+  document.getElementById('trackStatus').textContent='● '+d.status.replace('_',' ');
+  document.getElementById('trackMsg').textContent=d.statusMessage||'';
+  document.getElementById('trackEta').textContent=(d.estimatedArrivalMinutes||0)+' min';
+  document.getElementById('trackUpdated').textContent=d.lastUpdated?new Date(d.lastUpdated).toLocaleTimeString():'--';
+  
+  const steps=[
+    {key:'WORKER_ASSIGNED',label:'Worker Assigned',sub:'Your request matched'},
+    {key:'EN_ROUTE',label:'En Route',sub:'Worker heading to you'},
+    {key:'ARRIVED',label:'Arrived',sub:'Worker at your location'},
+    {key:'IN_PROGRESS',label:'In Progress',sub:'Work in progress'},
+    {key:'COMPLETED',label:'Completed',sub:'Job done!'},
+  ];
+  const statusOrder=steps.map(s=>s.key);
+  const currentIdx=statusOrder.indexOf(d.status);
+  
+  document.getElementById('trackSteps').innerHTML=steps.map((s,i)=>`
+    <div class="track-step">
+      <div class="track-dot ${i<currentIdx?'done':i===currentIdx?'active':''}">${i<currentIdx?'✓':'→'}</div>
+      <div class="track-step-info">
+        <strong>${s.label}</strong>
+        <span>${s.sub}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadDashboard() {
+  document.getElementById('dashName').textContent=currentUser?.name?.split(' ')[0]||'User';
+  if(!currentUser) return;
+  try {
+    const r=await fetch(`${API}/api/bookings/user/${currentUser.id}`);
+    if(r.ok){
+      const bookings=await r.json();
+      renderDashBookings(bookings);
+    }
+  } catch {
+    // DEMO
+    const demoBookings=[
+      {id:101,serviceType:'PLUMBER',serviceAddress:'Green Park, Delhi',scheduledDate:'2025-06-10',estimatedPrice:850,status:'COMPLETED'},
+      {id:102,serviceType:'ELECTRICIAN',serviceAddress:'Lajpat Nagar, Delhi',scheduledDate:'2025-06-14',estimatedPrice:620,status:'ASSIGNED'},
+    ];
+    renderDashBookings(demoBookings);
+  }
+}
+
+function renderDashBookings(bookings) {
+  const total=bookings.length;
+  const completed=bookings.filter(b=>b.status==='COMPLETED').length;
+  const spent=bookings.filter(b=>b.status==='COMPLETED').reduce((a,b)=>a+(b.estimatedPrice||0),0);
+  document.getElementById('statTotal').textContent=total;
+  document.getElementById('statCompleted').textContent=completed;
+  document.getElementById('statSpent').textContent='₹'+Math.round(spent);
+
+  const svcMap={PLUMBER:'🔧',ELECTRICIAN:'⚡',CARPENTER:'🪚',PAINTER:'🎨',CLEANER:'🧹',AC_TECHNICIAN:'❄️',PEST_CONTROL:'🐛',APPLIANCE_REPAIR:'🏠'};
+  const statusMap={COMPLETED:'completed',ASSIGNED:'assigned',PENDING:'pending',IN_PROGRESS:'assigned'};
+  
+  const html=bookings.length?bookings.slice(0,5).map(b=>`
+    <div class="booking-card">
+      <div class="booking-icon">${svcMap[b.serviceType]||'🔧'}</div>
+      <div class="booking-info">
+        <h4>${b.serviceType?.replace('_',' ') || 'Service'}</h4>
+        <p>${b.serviceAddress||''}</p>
+      </div>
+      <div class="booking-right">
+        <div class="booking-price">₹${b.estimatedPrice||'--'}</div>
+        <div style="margin-top:.3rem"><span class="status-badge ${statusMap[b.status]||'pending'}">${b.status}</span></div>
+        <div class="booking-date">${b.scheduledDate||''}</div>
+      </div>
+    </div>
+  `).join(''):`<div class="empty-state"><div class="icon">📋</div><p>No bookings yet.</p></div>`;
+  
+  document.getElementById('recentBookings').innerHTML=html;
+  document.getElementById('allBookings').innerHTML=bookings.length?bookings.map(b=>`
+    <div class="booking-card" style="margin-bottom:.75rem">
+      <div class="booking-icon">${svcMap[b.serviceType]||'🔧'}</div>
+      <div class="booking-info">
+        <h4>${b.serviceType?.replace('_',' ')||'Service'} <span style="font-size:.78rem;color:var(--muted)">#${b.id}</span></h4>
+        <p>${b.serviceAddress||''}</p>
+      </div>
+      <div class="booking-right">
+        <div class="booking-price">₹${b.estimatedPrice||'--'}</div>
+        <span class="status-badge ${statusMap[b.status]||'pending'}">${b.status}</span>
+        <div class="booking-date">${b.scheduledDate||''}</div>
+      </div>
+    </div>
+  `).join(''):`<div class="empty-state"><div class="icon">📋</div><p>No bookings found.</p></div>`;
+}
+
+function dashTab(tab) {
+  document.querySelectorAll('.dash-menu button').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  ['overview','bookings','rate'].forEach(t=>{
+    document.getElementById('dashTab-'+t).style.display=t===tab?'block':'none';
+  });
+  if(tab==='bookings') loadDashboard();
+}
+
+function setRating(val) {
+  selectedRating=val;
+  document.querySelectorAll('.star-btn').forEach((b,i)=>{
+    b.classList.toggle('active',i<val);
+  });
+}
+
+async function submitRating() {
+  const bookingId=document.getElementById('rateBookingId').value;
+  const feedback=document.getElementById('rateFeedback').value;
+  const alert=document.getElementById('rateAlert');
+  alert.className='alert';
+  if(!bookingId||!selectedRating){alert.className='alert error';alert.textContent='Please enter booking ID and rating.';return;}
+  
+  showLoading('Submitting rating...');
+  try {
+    const r=await fetch(`${API}/api/bookings/${bookingId}/rate`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({rating:selectedRating,feedback})
+    });
+    hideLoading();
+    if(r.ok){alert.className='alert success';alert.textContent='Rating submitted! Thank you 🙏';}
+    else{alert.className='alert error';alert.textContent='Failed to submit rating.';}
+  } catch {
+    hideLoading();
+    alert.className='alert success';alert.textContent='Rating submitted! Thank you 🙏';
+  }
+}
+
+function showToast(msg,type='') {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast '+(type||'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+function showLoading(msg='Processing...') {
+  document.getElementById('loadingMsg').textContent=msg;
+  document.getElementById('loading').classList.add('show');
+}
+
+function hideLoading() {
+  document.getElementById('loading').classList.remove('show');
+}
+
+// Init
+renderServices();
+</script>
+</body>
+</html>
